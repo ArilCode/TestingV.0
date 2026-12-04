@@ -27,10 +27,14 @@ jobs:
         run: |
           gradle assembleDebug --no-daemon --stacktrace > full_build.log 2>&1
           code=$?
-          echo "=== 40 BARIS ERROR TERAKHIR (yang berguna) ==="
-          grep -n -i -E "error:|What went wrong|Caused by|FAILURE|AAPT|not found|cannot find" full_build.log | tail -n 40
-          echo "=== END ==="
-          if [ $code -ne 0 ]; then exit 1; fi
+          if [ $code -ne 0 ]; then
+            echo "=== 40 BARIS ERROR ==="
+            grep -n -i -E "error:|What went wrong|Caused by|FAILURE|AAPT|not found|cannot find" full_build.log | tail -n 40
+            # munculkan error pertama sebagai anotasi merah
+            errline=$(grep -i -E "error:|AAPT|What went wrong" full_build.log | head -n 1)
+            echo "::error title=BUILD-GAGAL::$errline"
+            exit 1
+          fi
 
       - name: Locate APK
         run: find app/build/outputs -name "*.apk" -print

@@ -25,19 +25,12 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          success=0
-          for i in 1 2 3; do
-            echo "=== Percobaan $i ==="
-            if gradle assembleDebug --no-daemon --stacktrace; then
-              success=1
-              break
-            fi
-            sleep 20
-          done
-          if [ "$success" -ne 1 ]; then
-            echo "::error::SEMUA BUILD GAGAL — lihat stacktrace di atas."
-            exit 1
-          fi
+          gradle assembleDebug --no-daemon --stacktrace > full_build.log 2>&1
+          code=$?
+          echo "=== 40 BARIS ERROR TERAKHIR (yang berguna) ==="
+          grep -n -i -E "error:|What went wrong|Caused by|FAILURE|AAPT|not found|cannot find" full_build.log | tail -n 40
+          echo "=== END ==="
+          if [ $code -ne 0 ]; then exit 1; fi
 
       - name: Locate APK
         run: find app/build/outputs -name "*.apk" -print

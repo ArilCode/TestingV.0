@@ -27,12 +27,15 @@ jobs:
         run: |
           gradle assembleDebug --no-daemon --stacktrace > full_build.log 2>&1
           code=$?
+          {
+            echo "## Build log (tail 60)"
+            echo '```'
+            tail -n 60 full_build.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
           if [ $code -ne 0 ]; then
-            echo "=== 40 BARIS ERROR ==="
-            grep -n -i -E "error:|What went wrong|Caused by|FAILURE|AAPT|not found|cannot find" full_build.log | tail -n 40
-            # munculkan error pertama sebagai anotasi merah
-            errline=$(grep -i -E "error:|AAPT|What went wrong" full_build.log | head -n 1)
-            echo "::error title=BUILD-GAGAL::$errline"
+            err=$(tail -n 15 full_build.log | tr '\n' ' ')
+            echo "::error title=BUILD-GAGAL::$err"
             exit 1
           fi
 
